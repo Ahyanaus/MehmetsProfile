@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real Profile - Rainbow Fade</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: #000;
+            font-family: 'Courier New', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: #000;
+        }
+        
+        .matrix-column {
+            position: absolute;
+            top: -100%;
+            color: #00ff00;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+            line-height: 1.2;
+            animation: matrixFall linear infinite;
+            opacity: 0.8;
+        }
+        
+        @keyframes matrixFall {
+            0% {
+                top: -100%;
+                opacity: 1;
+            }
+            100% {
+                top: 100%;
+                opacity: 0;
+            }
+        }
+        
+        @keyframes galaxyFade {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        
+        .container {
+            text-align: center;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 40px;
+            border-radius: 10px;
+            border: 2px solid #00ff00;
+            box-shadow: 0 0 20px #00ff00;
+            z-index: 10;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            /* Performance optimizations */
+            will-change: auto;
+            transform: translateZ(0);
+            backface-visibility: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        p {
+            font-size: 1.2em;
+            margin: 15px 0;
+            line-height: 1.6;
+            /* Performance optimizations */
+            will-change: auto;
+            transform: translateZ(0);
+            backface-visibility: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        h2 {
+            font-size: 1.5em;
+            margin: 20px 0;
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+            /* Performance optimizations */
+            will-change: auto;
+            transform: translateZ(0);
+            backface-visibility: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .matrix-text {
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00;
+            animation: matrixGlow 2s ease-in-out infinite alternate;
+            /* Performance optimizations */
+            will-change: auto;
+            transform: translateZ(0);
+            backface-visibility: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        @keyframes matrixGlow {
+            0% {
+                text-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00;
+            }
+            100% {
+                text-shadow: 0 0 20px #00ff00, 0 0 30px #00ff00, 0 0 40px #00ff00;
+            }
+        }
+        
+        @keyframes galaxyText {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* Galaxy Buttons Styles */
+        .galaxy-buttons {
+            margin-top: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .galaxy-button {
+            position: relative;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            text-decoration: none;
+            color: #fff;
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            min-width: 250px;
+            z-index: 2;
+        }
+
+        .galaxy-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        .galaxy-button:hover::before {
+            left: 100%;
+        }
+
+        .galaxy-button:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.6);
+            background: linear-gradient(45deg, #764ba2 0%, #667eea 100%);
+        }
+
+        .galaxy-button:active {
+            transform: translateY(-1px) scale(1.02);
+        }
+
+        /* Individual button colors */
+        .button-1 {
+            background: linear-gradient(45deg, #ff6b6b 0%, #ee5a24 100%);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+        }
+
+        .button-1:hover {
+            background: linear-gradient(45deg, #ee5a24 0%, #ff6b6b 100%);
+            box-shadow: 0 12px 35px rgba(255, 107, 107, 0.6);
+            position: relative;
+            overflow: visible;
+        }
+
+
+        .button-2 {
+            background: linear-gradient(45deg, #4ecdc4 0%, #44a08d 100%);
+            box-shadow: 0 8px 25px rgba(78, 205, 196, 0.4);
+        }
+
+        .button-2:hover {
+            background: linear-gradient(45deg, #44a08d 0%, #4ecdc4 100%);
+            box-shadow: 0 12px 35px rgba(78, 205, 196, 0.6);
+        }
+
+        .button-3 {
+            background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%);
+            box-shadow: 0 8px 25px rgba(240, 147, 251, 0.4);
+        }
+
+        .button-3:hover {
+            background: linear-gradient(45deg, #f5576c 0%, #f093fb 100%);
+            box-shadow: 0 12px 35px rgba(240, 147, 251, 0.6);
+        }
+
+        .button-4 {
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .button-4:hover {
+            background: linear-gradient(45deg, #764ba2 0%, #667eea 100%);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.6);
+        }
+
+        /* Games Section Styles */
+        .games-section {
+            margin-top: 50px;
+            text-align: center;
+        }
+
+        .games-text {
+            font-size: 1.3em;
+            margin-bottom: 25px;
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+            font-style: italic;
+            line-height: 1.5;
+            /* Performance optimizations */
+            will-change: auto;
+            transform: translateZ(0);
+            backface-visibility: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Floating particles effect */
+        .particle {
+            position: absolute;
+            background: rgba(0, 255, 0, 0.6);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float 6s infinite linear;
+        }
+
+        /* Smoke particles effect */
+        .smoke-particle {
+            position: absolute;
+            pointer-events: none;
+            border-radius: 50%;
+            animation: smokeRise 3s ease-out forwards;
+        }
+
+        @keyframes smokeRise {
+            0% {
+                transform: translateY(0) scale(0.3);
+                opacity: 0.9;
+            }
+            15% {
+                transform: translateY(-20px) scale(0.6);
+                opacity: 0.8;
+            }
+            30% {
+                transform: translateY(-50px) scale(0.9);
+                opacity: 0.7;
+            }
+            50% {
+                transform: translateY(-80px) scale(1.3);
+                opacity: 0.6;
+            }
+            70% {
+                transform: translateY(-120px) scale(1.8);
+                opacity: 0.4;
+            }
+            85% {
+                transform: translateY(-160px) scale(2.2);
+                opacity: 0.2;
+            }
+            100% {
+                transform: translateY(-200px) scale(2.5);
+                opacity: 0;
+            }
+        }
+
+        /* Lazy words effect */
+        .lazy-word {
+            position: absolute;
+            pointer-events: none;
+            font-family: 'Comic Sans MS', cursive;
+            font-weight: bold;
+            color: #4ecdc4;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            animation: lazyFloat 1.6s ease-out forwards;
+        }
+
+        @keyframes lazyFloat {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: translateY(-40px) rotate(5deg) scale(1.1);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-80px) rotate(-5deg) scale(0.8);
+                opacity: 0;
+            }
+        }
+
+        /* Arrow shooting effect */
+        .arrow-particle {
+            position: absolute;
+            pointer-events: none;
+            width: 20px;
+            height: 4px;
+            background: linear-gradient(45deg, #8B4513, #D2691E);
+            border-radius: 2px;
+            animation: arrowShoot 1s ease-out forwards;
+        }
+
+        .arrow-particle::before {
+            content: '';
+            position: absolute;
+            right: -8px;
+            top: -2px;
+            width: 0;
+            height: 0;
+            border-left: 8px solid #8B4513;
+            border-top: 4px solid transparent;
+            border-bottom: 4px solid transparent;
+        }
+
+        .arrow-particle::after {
+            content: '';
+            position: absolute;
+            left: -4px;
+            top: 1px;
+            width: 6px;
+            height: 2px;
+            background: #D2691E;
+            border-radius: 1px;
+        }
+
+        @keyframes arrowShoot {
+            0% {
+                transform: translateX(0) translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            30% {
+                transform: translateX(50px) translateY(-15px) rotate(5deg);
+                opacity: 0.9;
+            }
+            70% {
+                transform: translateX(100px) translateY(-30px) rotate(-3deg);
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateX(150px) translateY(-45px) rotate(0deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes ripple {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .galaxy-buttons {
+                flex-direction: column;
+            }
+            
+            .galaxy-button {
+                min-width: 200px;
+                font-size: 1em;
+                padding: 12px 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="matrix-bg" id="matrixBg"></div>
+    
+    <div class="container">
+        <h1 class="matrix-text">Mehmets Profile</h1>
+        <h2> Hi my name is Mehmet</h2>
+        <p> I am in year 4 and love to play soccer</p>
+        <p> I like to read books like the wimpy kid, The hunger games and Wings of Fire</p>
+        
+        <div class="galaxy-buttons">
+            <a href="https://wingsoffire.fandom.com/wiki/Wiki" target="_blank" class="galaxy-button button-1">
+                🐉 Wings of Fire
+            </a>
+            
+            <a href="https://wimpykid.com" target="_blank" class="galaxy-button button-2">
+                📚 Wimpy Kid
+            </a>
+            
+            <a href="https://thehungergames.com" target="_blank" class="galaxy-button button-3">
+                🏹 The Hunger Games
+            </a>
+        </div>
+
+        <!-- Games Section -->
+        <div class="games-section">
+            <p class="games-text">Bored are you, well guess what? Press on the next button to have a little fun.</p>
+            <a href="games.html" class="galaxy-button button-4">
+                🎮 Games
+            </a>
+        </div>
+    </div>
+
+    <script>
+        function createMatrix() {
+            const matrixBg = document.getElementById('matrixBg');
+            const numbers = '0123456789';
+            let columnCount = 0;
+            const maxColumns = 8; // Further reduced for better performance
+            
+            function createColumn() {
+                // Only create new columns if we're under the limit
+                if (columnCount < maxColumns) {
+                    const column = document.createElement('div');
+                    column.className = 'matrix-column';
+                    column.style.left = Math.random() * 100 + '%';
+                    column.style.animationDuration = (Math.random() * 4 + 3) + 's'; // Shorter duration
+                    column.style.animationDelay = Math.random() * 1 + 's'; // Shorter delay
+                    
+                    let text = '';
+                    for (let i = 0; i < 15; i++) { // Reduced from 20 to 15
+                        text += numbers[Math.floor(Math.random() * numbers.length)] + '<br>';
+                    }
+                    column.innerHTML = text;
+                    
+                    matrixBg.appendChild(column);
+                    columnCount++;
+                    
+                    setTimeout(() => {
+                        column.remove();
+                        columnCount--;
+                    }, 4000); // Shorter timeout
+                }
+            }
+            
+            // Further reduced frequency for better performance
+            setInterval(createColumn, 400);
+        }
+        
+        createMatrix();
+        
+        // Add click effects to galaxy buttons
+        document.querySelectorAll('.galaxy-button').forEach(button => {
+            button.addEventListener('click', function(e) {
+                // Create ripple effect
+                const ripple = document.createElement('span');
+                const rect = this.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                const x = e.clientX - rect.left - size / 2;
+                const y = e.clientY - rect.top - size / 2;
+                
+                ripple.style.width = ripple.style.height = size + 'px';
+                ripple.style.left = x + 'px';
+                ripple.style.top = y + 'px';
+                ripple.style.position = 'absolute';
+                ripple.style.borderRadius = '50%';
+                ripple.style.background = 'rgba(255, 255, 255, 0.6)';
+                ripple.style.transform = 'scale(0)';
+                ripple.style.animation = 'ripple 0.6s linear';
+                ripple.style.pointerEvents = 'none';
+                
+                this.appendChild(ripple);
+                
+                setTimeout(() => {
+                    ripple.remove();
+                }, 600);
+            });
+        });
+
+        // Wait for DOM to be fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add smoke effect to Wings of Fire button
+            const wingsOfFireButton = document.querySelector('.button-1');
+            let smokeInterval;
+
+            if (wingsOfFireButton) {
+                wingsOfFireButton.addEventListener('mouseenter', function() {
+                    console.log('Wings of Fire hover started - creating smoke!');
+                    // Start creating smoke particles - much more frequent
+                    smokeInterval = setInterval(() => {
+                        createSmokeParticle(this);
+                        createSmokeParticle(this);
+                        createSmokeParticle(this);
+                    }, 100);
+                });
+
+                wingsOfFireButton.addEventListener('mouseleave', function() {
+                    console.log('Wings of Fire hover ended - stopping smoke!');
+                    // Stop creating smoke particles
+                    clearInterval(smokeInterval);
+                });
+            } else {
+                console.log('Wings of Fire button not found!');
+            }
+
+            function createSmokeParticle(button) {
+                const smokeParticle = document.createElement('div');
+                smokeParticle.className = 'smoke-particle';
+                
+                const rect = button.getBoundingClientRect();
+                const smokeColors = ['#404040', '#606060', '#808080', '#A0A0A0', '#C0C0C0', '#E0E0E0'];
+                const randomColor = smokeColors[Math.floor(Math.random() * smokeColors.length)];
+                
+                // Random position across the button width
+                const x = Math.random() * rect.width;
+                const y = rect.height;
+                
+                smokeParticle.style.left = (rect.left + x) + 'px';
+                smokeParticle.style.top = (rect.top + y) + 'px';
+                smokeParticle.style.width = (Math.random() * 20 + 15) + 'px';
+                smokeParticle.style.height = smokeParticle.style.width;
+                smokeParticle.style.background = `radial-gradient(circle, ${randomColor} 0%, rgba(128, 128, 128, 0.8) 30%, rgba(200, 200, 200, 0.4) 70%, transparent 100%)`;
+                smokeParticle.style.boxShadow = `0 0 20px ${randomColor}, 0 0 40px rgba(128, 128, 128, 0.5)`;
+                smokeParticle.style.position = 'absolute';
+                smokeParticle.style.zIndex = '1000';
+                smokeParticle.style.borderRadius = '50%';
+                
+                // Add some horizontal drift for realistic smoke movement
+                const horizontalDrift = (Math.random() - 0.5) * 25;
+                smokeParticle.style.transform = `translateX(${horizontalDrift}px)`;
+                
+                document.body.appendChild(smokeParticle);
+                
+                setTimeout(() => {
+                    smokeParticle.remove();
+                }, 3000);
+            }
+
+            // Add lazy words effect to Wimpy Kid button
+            const wimpyKidButton = document.querySelector('.button-2');
+            let lazyWordsInterval;
+
+            if (wimpyKidButton) {
+                wimpyKidButton.addEventListener('mouseenter', function() {
+                    console.log('Wimpy Kid hover started!');
+                    // Start creating lazy words
+                    lazyWordsInterval = setInterval(() => {
+                        createLazyWord(this);
+                    }, 600);
+                });
+
+                wimpyKidButton.addEventListener('mouseleave', function() {
+                    console.log('Wimpy Kid hover ended!');
+                    // Stop creating lazy words
+                    clearInterval(lazyWordsInterval);
+                });
+            }
+
+            function createLazyWord(button) {
+                const lazyWord = document.createElement('div');
+                lazyWord.className = 'lazy-word';
+                
+                const rect = button.getBoundingClientRect();
+                const lazyWords = ['lazy', 'sleepy', 'tired', 'bored', 'meh', 'zzz', 'yawn', 'nap'];
+                const randomWord = lazyWords[Math.floor(Math.random() * lazyWords.length)];
+                
+                // Random position across the button width
+                const x = Math.random() * rect.width;
+                const y = rect.height / 2;
+                
+                lazyWord.textContent = randomWord;
+                lazyWord.style.left = (rect.left + x) + 'px';
+                lazyWord.style.top = (rect.top + y) + 'px';
+                lazyWord.style.fontSize = (Math.random() * 8 + 12) + 'px';
+                lazyWord.style.position = 'absolute';
+                lazyWord.style.zIndex = '1000';
+                
+                document.body.appendChild(lazyWord);
+                
+                setTimeout(() => {
+                    lazyWord.remove();
+                }, 1600);
+            }
+
+            // Add arrows effect to Hunger Games button
+            const hungerGamesButton = document.querySelector('.button-3');
+            let arrowsInterval;
+
+            if (hungerGamesButton) {
+                hungerGamesButton.addEventListener('mouseenter', function() {
+                    console.log('Hunger Games hover started!');
+                    // Start creating arrows
+                    arrowsInterval = setInterval(() => {
+                        createArrow(this);
+                    }, 150);
+                });
+
+                hungerGamesButton.addEventListener('mouseleave', function() {
+                    console.log('Hunger Games hover ended!');
+                    // Stop creating arrows
+                    clearInterval(arrowsInterval);
+                });
+            }
+
+            function createArrow(button) {
+                const arrow = document.createElement('div');
+                arrow.className = 'arrow-particle';
+                
+                const rect = button.getBoundingClientRect();
+                
+                // Random position across the button width
+                const x = Math.random() * rect.width;
+                const y = rect.height / 2;
+                
+                arrow.style.left = (rect.left + x) + 'px';
+                arrow.style.top = (rect.top + y) + 'px';
+                arrow.style.position = 'absolute';
+                arrow.style.zIndex = '1000';
+                
+                // Random rotation for more realistic effect
+                const rotation = (Math.random() - 0.5) * 20;
+                arrow.style.transform = `rotate(${rotation}deg)`;
+                
+                document.body.appendChild(arrow);
+                
+                setTimeout(() => {
+                    arrow.remove();
+                }, 1000);
+            }
+        });
+
+        // Create floating particles - optimized
+        function createParticles() {
+            let particleCount = 0;
+            const maxParticles = 8; // Limit particles
+            
+            setInterval(() => {
+                if (particleCount < maxParticles) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    particle.style.left = Math.random() * 100 + '%';
+                    particle.style.width = Math.random() * 3 + 2 + 'px';
+                    particle.style.height = particle.style.width;
+                    particle.style.animationDuration = (Math.random() * 2 + 3) + 's';
+                    document.body.appendChild(particle);
+                    particleCount++;
+                    
+                    setTimeout(() => {
+                        particle.remove();
+                        particleCount--;
+                    }, 5000);
+                }
+            }, 800); // Reduced frequency
+        }
+
+        // Initialize particle effects
+        createParticles();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry Dash - Games</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(45deg, #1a1a2e, #16213e, #0f3460);
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-container {
+            position: relative;
+            width: 800px;
+            height: 400px;
+            background: linear-gradient(180deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            border: 3px solid #00ffff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 30px #00ffff;
+        }
+
+        .game-area {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 98px,
+                rgba(0, 255, 255, 0.1) 100px
+            );
+        }
+
+        .player {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+            border-radius: 5px;
+            left: 100px;
+            bottom: 50px;
+            z-index: 10;
+            box-shadow: 0 0 20px #ff6b6b;
+            transition: transform 0.1s ease;
+        }
+
+        .player.jumping {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px #ff6b6b, 0 0 50px #ff6b6b;
+        }
+
+        .obstacle {
+            position: absolute;
+            background: linear-gradient(45deg, #ff4757, #ff6b6b);
+            border-radius: 3px;
+            box-shadow: 0 0 15px #ff4757;
+        }
+
+        .spike {
+            width: 30px;
+            height: 30px;
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            background: linear-gradient(45deg, #ff4757, #ff6b6b);
+            box-shadow: 0 0 15px #ff4757;
+        }
+
+        .ground {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 50px;
+            background: linear-gradient(90deg, #2c2c54, #40407a);
+            border-top: 2px solid #00ffff;
+        }
+
+        .ui {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #00ffff;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 0 0 10px #00ffff;
+            z-index: 20;
+        }
+
+        .mode-indicator {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ff6b6b;
+            font-size: 20px;
+            font-weight: bold;
+            text-shadow: 0 0 10px #ff6b6b;
+            z-index: 20;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .player.flying {
+            background: linear-gradient(45deg, #00ffff, #00cccc);
+            box-shadow: 0 0 20px #00ffff;
+            transform: rotate(45deg);
+        }
+
+        .player.wave {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+            box-shadow: 0 0 20px #ff6b6b;
+            transform: rotate(0deg);
+            width: 25px;
+            height: 15px;
+        }
+
+        .wave-obstacle {
+            position: absolute;
+            background: linear-gradient(45deg, #ff4757, #ff6b6b);
+            border-radius: 3px;
+            box-shadow: 0 0 15px #ff4757;
+        }
+
+        .flying-obstacle {
+            position: absolute;
+            background: linear-gradient(45deg, #00ffff, #00cccc);
+            border-radius: 3px;
+            box-shadow: 0 0 15px #00ffff;
+        }
+
+        .portal {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #00ff00 0%, #00cc00 50%, #008800 100%);
+            box-shadow: 0 0 30px #00ff00, inset 0 0 20px #ffffff;
+            animation: portalSpin 2s linear infinite;
+            z-index: 5;
+        }
+
+        @keyframes portalSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .diamond {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(45deg, #00ffff, #ffffff, #00ffff);
+            clip-path: polygon(50% 0%, 0% 50%, 25% 100%, 75% 100%, 100% 50%);
+            box-shadow: 0 0 15px #00ffff;
+            animation: diamondFloat 1s ease-in-out infinite alternate;
+            z-index: 6;
+        }
+
+        @keyframes diamondFloat {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-10px); }
+        }
+
+        .player.cheese {
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            box-shadow: 0 0 20px #ffd700;
+            border-radius: 3px;
+        }
+
+        .player.ufo {
+            background: linear-gradient(45deg, #00ff00, #00cc00);
+            box-shadow: 0 0 20px #00ff00;
+            border-radius: 50%;
+            width: 35px;
+            height: 20px;
+        }
+
+        .player.rocket {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+            box-shadow: 0 0 20px #ff6b6b;
+            border-radius: 5px 5px 15px 15px;
+            width: 25px;
+            height: 40px;
+            position: relative;
+        }
+
+        .player.rocket::before {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-top: 15px solid #ff4757;
+        }
+
+        .player.unicycle {
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            box-shadow: 0 0 20px #ffd700;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            position: relative;
+        }
+
+        .player.unicycle::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 3px;
+            background: #8B4513;
+            border-radius: 2px;
+        }
+
+        /* Power-up styles */
+        .powerup {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            z-index: 8;
+            animation: powerupFloat 2s ease-in-out infinite;
+        }
+
+        .powerup.speed {
+            background: linear-gradient(45deg, #00ff00, #00cc00);
+            box-shadow: 0 0 20px #00ff00;
+        }
+
+        .powerup.shield {
+            background: linear-gradient(45deg, #00ffff, #0099ff);
+            box-shadow: 0 0 20px #00ffff;
+        }
+
+        .powerup.magnet {
+            background: linear-gradient(45deg, #ff00ff, #cc00cc);
+            box-shadow: 0 0 20px #ff00ff;
+        }
+
+        .powerup.multiplier {
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            box-shadow: 0 0 20px #ffd700;
+        }
+
+        @keyframes powerupFloat {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-10px) scale(1.1); }
+        }
+
+        /* Shield effect */
+        .player.shielded {
+            position: relative;
+        }
+
+        .player.shielded::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            border: 3px solid #00ffff;
+            border-radius: 50%;
+            animation: shieldPulse 1s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes shieldPulse {
+            0%, 100% { opacity: 0.7; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+
+        /* Speed boost effect */
+        .player.speedBoost {
+            animation: speedTrail 0.1s ease-out infinite;
+        }
+
+        @keyframes speedTrail {
+            0% { box-shadow: 0 0 20px currentColor; }
+            100% { box-shadow: 0 0 40px currentColor, 0 0 60px currentColor; }
+        }
+
+        /* Combo system */
+        .combo-display {
+            position: absolute;
+            top: 80px;
+            left: 20px;
+            color: #ffd700;
+            font-size: 20px;
+            font-weight: bold;
+            text-shadow: 0 0 10px #ffd700;
+            z-index: 20;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .combo-display.active {
+            opacity: 1;
+        }
+
+        /* Screen shake effect */
+        .game-container.shake {
+            animation: screenShake 0.5s ease-in-out;
+        }
+
+        @keyframes screenShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Explosion effect */
+        .explosion {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ff6b6b 0%, #ff4757 50%, transparent 70%);
+            animation: explode 0.5s ease-out forwards;
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        @keyframes explode {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(3); opacity: 0; }
+        }
+
+        /* Special obstacles */
+        .obstacle.laser {
+            background: linear-gradient(90deg, #ff0000, #ff6666, #ff0000);
+            box-shadow: 0 0 20px #ff0000;
+            animation: laserPulse 0.5s ease-in-out infinite;
+        }
+
+        @keyframes laserPulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        .obstacle.ice {
+            background: linear-gradient(45deg, #00ffff, #0099ff);
+            box-shadow: 0 0 15px #00ffff;
+            animation: iceShimmer 1s ease-in-out infinite;
+        }
+
+        @keyframes iceShimmer {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.5); }
+        }
+
+        /* Background effects */
+        .background-stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: starTwinkle 2s ease-in-out infinite;
+        }
+
+        @keyframes starTwinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+
+        /* Cube mode styles */
+        .player.cube {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+            box-shadow: 0 0 20px #ff6b6b;
+            border-radius: 5px;
+            width: 30px;
+            height: 30px;
+            transform: rotate(0deg);
+            position: absolute;
+            left: 100px;
+            bottom: 50px;
+            z-index: 10;
+        }
+
+        .player.cube.jumping {
+            transform: scale(1.1) rotate(45deg);
+            box-shadow: 0 0 30px #ff6b6b, 0 0 50px #ff6b6b;
+        }
+
+        .cube-obstacle {
+            position: absolute;
+            background: linear-gradient(45deg, #ff4757, #ff6b6b);
+            border-radius: 3px;
+            box-shadow: 0 0 15px #ff4757;
+        }
+
+        .cube-spike {
+            width: 30px;
+            height: 30px;
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            background: linear-gradient(45deg, #ff4757, #ff6b6b);
+            box-shadow: 0 0 15px #ff4757;
+        }
+
+        .cube-block {
+            width: 30px;
+            height: 60px;
+            background: linear-gradient(45deg, #ff4757, #ff6b6b);
+            border-radius: 3px;
+            box-shadow: 0 0 15px #ff4757;
+        }
+
+        .cube-platform {
+            width: 80px;
+            height: 20px;
+            background: linear-gradient(90deg, #2c2c54, #40407a);
+            border: 2px solid #00ffff;
+            border-radius: 10px;
+            box-shadow: 0 0 15px #00ffff;
+        }
+
+        .cube-coin {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            border-radius: 50%;
+            box-shadow: 0 0 15px #ffd700;
+            animation: coinSpin 1s linear infinite;
+            z-index: 6;
+        }
+
+        @keyframes coinSpin {
+            0% { transform: rotateY(0deg); }
+            100% { transform: rotateY(360deg); }
+        }
+
+        .cube-gravity-reverse {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, #ff00ff, #cc00cc);
+            border-radius: 50%;
+            box-shadow: 0 0 20px #ff00ff;
+            animation: gravityPulse 2s ease-in-out infinite;
+            z-index: 5;
+        }
+
+        @keyframes gravityPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .skin-shop {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid #00ffff;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            color: #00ffff;
+            z-index: 100;
+            display: none;
+        }
+
+        .skin-item {
+            display: inline-block;
+            margin: 10px;
+            padding: 10px;
+            border: 2px solid #00ffff;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .skin-item:hover {
+            box-shadow: 0 0 15px #00ffff;
+        }
+
+        .skin-item.owned {
+            border-color: #ffd700;
+            color: #ffd700;
+        }
+
+        .skin-item.selected {
+            border-color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.2);
+        }
+
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #ff4757;
+            font-size: 48px;
+            font-weight: bold;
+            text-shadow: 0 0 20px #ff4757;
+            z-index: 30;
+            display: none;
+        }
+
+        .restart-btn {
+            margin-top: 20px;
+            padding: 15px 30px;
+            font-size: 20px;
+            background: linear-gradient(45deg, #00ffff, #00cccc);
+            border: none;
+            border-radius: 25px;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 20px #00ffff;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px #00ffff;
+        }
+
+        .instructions {
+            text-align: center;
+            color: #00ffff;
+            font-size: 16px;
+            text-shadow: 0 0 10px #00ffff;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 10px;
+            border: 2px solid #00ffff;
+            box-shadow: 0 0 20px #00ffff;
+        }
+        
+        .game-buttons {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+        
+        .game-btn {
+            display: inline-block;
+            background: linear-gradient(45deg, #ff6b6b, #ff4757);
+            border: 2px solid #ff6b6b;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            margin: 0 5px;
+            transition: all 0.3s ease;
+            text-shadow: 0 0 5px rgba(0,0,0,0.5);
+            box-shadow: 0 2px 10px rgba(255, 107, 107, 0.3);
+        }
+        
+        .game-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.5);
+            background: linear-gradient(45deg, #ff5252, #ff3838);
+        }
+        
+        .game-btn.shop-btn {
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            border-color: #ffd700;
+            color: #333;
+            box-shadow: 0 2px 10px rgba(255, 215, 0, 0.4);
+            animation: shopPulse 2s infinite;
+        }
+        
+        .game-btn.shop-btn:hover {
+            background: linear-gradient(45deg, #ffed4e, #ffd700);
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.6);
+        }
+        
+        @keyframes shopPulse {
+            0% { box-shadow: 0 2px 10px rgba(255, 215, 0, 0.4); }
+            50% { box-shadow: 0 2px 15px rgba(255, 215, 0, 0.8); }
+            100% { box-shadow: 0 2px 10px rgba(255, 215, 0, 0.4); }
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #00ffff;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: particleFloat 1s ease-out forwards;
+        }
+
+        @keyframes particleFloat {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-50px) scale(0.5);
+            }
+        }
+
+        .background-particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .background-particles .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(0, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: backgroundFloat 3s linear infinite;
+        }
+
+        @keyframes backgroundFloat {
+            0% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) translateX(50px);
+                opacity: 0;
+            }
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 10px 20px;
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+            border: none;
+            border-radius: 20px;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 15px #ff6b6b;
+            transition: all 0.3s ease;
+            z-index: 20;
+        }
+
+        .back-btn:hover {
+            transform: translateX(-50%) scale(1.05);
+            box-shadow: 0 0 25px #ff6b6b;
+        }
+        
+        
+        /* Leaderboard Styles */
+        .leaderboard {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border: 3px solid #ffd700;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            color: white;
+            z-index: 2000;
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.5);
+            min-width: 400px;
+        }
+        
+        .leaderboard h2 {
+            color: #ffd700;
+            font-size: 32px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #ffd700;
+        }
+        
+        .leaderboard-stats {
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+        
+        .leaderboard-stats div {
+            margin: 10px 0;
+            color: #00ffff;
+        }
+        
+        .leaderboard-entries {
+            margin: 20px 0;
+        }
+        
+        .leaderboard-entry {
+            background: linear-gradient(45deg, #ff6b6b, #ff4757);
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #ff6b6b;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .leaderboard-entry.rank-1 {
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            border-color: #ffd700;
+            color: #333;
+            box-shadow: 0 4px 20px rgba(255, 215, 0, 0.5);
+        }
+        
+        .leaderboard-entry.rank-2 {
+            background: linear-gradient(45deg, #c0c0c0, #e8e8e8);
+            border-color: #c0c0c0;
+            color: #333;
+            box-shadow: 0 4px 15px rgba(192, 192, 192, 0.4);
+        }
+        
+        .leaderboard-entry.rank-3 {
+            background: linear-gradient(45deg, #cd7f32, #daa520);
+            border-color: #cd7f32;
+            color: white;
+            box-shadow: 0 4px 15px rgba(205, 127, 50, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="instructions">
+        <span id="modeInstructions">Click or Press SPACE to Change Wave Direction!</span><br>
+        <span style="color: #ff6b6b; font-size: 18px; font-weight: bold;">GO OVER OBSTACLES, NOT UNDER!</span>
+    </div>
+    
+    <div class="game-container">
+        <div class="background-particles" id="backgroundParticles"></div>
+        <div class="background-stars" id="backgroundStars"></div>
+        <div class="game-area" id="gameArea">
+            <div class="ground"></div>
+            <div class="player" id="player"></div>
+        </div>
+        
+        <div class="ui">
+            <div>Score: <span id="score">0</span></div>
+            <div>High Score: <span id="highScore">0</span></div>
+            <div>💎 Diamonds: <span id="diamonds">0</span></div>
+        </div>
+        
+        <div class="combo-display" id="comboDisplay">
+            <div>COMBO x<span id="comboMultiplier">1</span></div>
+            <div id="comboText">Perfect!</div>
+        </div>
+        
+        <div class="mode-indicator" id="modeIndicator">WAVE MODE</div>
+        
+        <div class="game-buttons">
+            <button class="game-btn" onclick="switchMode()">🔄 Switch Mode</button>
+            <button class="game-btn" onclick="jump()">🦘 Test Jump</button>
+            <button class="game-btn" onclick="goBack()">← Back to Profile</button>
+            <button class="game-btn shop-btn" onclick="openShop()">🚀 Shop</button>
+        </div>
+        
+        <div class="game-over" id="gameOver">
+            <div>GAME OVER!</div>
+            <div style="font-size: 24px; margin-top: 10px;">Final Score: <span id="finalScore">0</span></div>
+            <button class="restart-btn" onclick="restartGame()">Play Again</button>
+        </div>
+        
+    </div>
+    
+    
+    <!-- Shop (always accessible) -->
+    <div class="skin-shop" id="skinShop" style="display: none;">
+        <h2>🚀 Vehicle Shop 🚀</h2>
+        <div>Diamonds: <span id="shopDiamonds">0</span></div>
+        <div class="skin-item" data-skin="default" onclick="selectSkin('default')">
+            <div>🔲 Default Wave</div>
+            <div>Free</div>
+        </div>
+        <div class="skin-item" data-skin="cheese" onclick="buySkin('cheese', 50)">
+            <div>🧀 Cheese Wave</div>
+            <div>50 💎</div>
+        </div>
+        <div class="skin-item" data-skin="ufo" onclick="buySkin('ufo', 100)">
+            <div>🛸 UFO</div>
+            <div>100 💎</div>
+        </div>
+        <div class="skin-item" data-skin="rocket" onclick="buySkin('rocket', 150)">
+            <div>🚀 Rocket</div>
+            <div>150 💎</div>
+        </div>
+        <div class="skin-item" data-skin="unicycle" onclick="buySkin('unicycle', 200)">
+            <div>🚴 Jumping Unicycle</div>
+            <div>200 💎</div>
+        </div>
+        <button class="restart-btn" onclick="closeShop()">Close Shop</button>
+    </div>
+    
+    <!-- Leaderboard -->
+    <div class="leaderboard" id="leaderboard" style="display: none;">
+        <h2>🏆 Leaderboard 🏆</h2>
+        <div class="leaderboard-stats">
+            <div>Games Played: <span id="gamesPlayedCount">0</span></div>
+            <div>Best 3 Attempts:</div>
+        </div>
+        <div class="leaderboard-entries" id="leaderboardEntries">
+            <!-- Leaderboard entries will be populated here -->
+        </div>
+        <button class="restart-btn" onclick="closeLeaderboard()">Continue Playing</button>
+    </div>
+
+    <script>
+        // Game variables
+        let gameRunning = true;
+        let score = 0;
+        let highScore = 0; // High score resets every time we join the game
+        let gamesPlayed = 0;
+        let leaderboard = JSON.parse(localStorage.getItem('leaderboard')) || [];
+        let gameSpeed = 4;
+        let obstacleSpawnTimer = 0;
+        let obstacleSpawnInterval = 90; // frames
+        let playerJumping = false;
+        let playerVelocity = 0;
+        let gravity = 0.8;
+        let jumpPower = -18;
+        let groundY = 350; // 400 - 50 (ground height)
+        let playerY = groundY;
+        
+        // New exciting features
+        let combo = 0;
+        let comboMultiplier = 1;
+        let powerupSpawnTimer = 0;
+        let powerupSpawnInterval = 400; // Spawn powerup every 400 frames
+        let activePowerups = {
+            shield: 0,
+            speed: 0,
+            magnet: 0,
+            multiplier: 0
+        };
+        let lastObstaclePassed = 0;
+        let perfectPasses = 0;
+        
+        // Game modes - Wave and Cube
+        let currentMode = 'wave'; // 'wave' or 'cube'
+        let waveDirection = 1; // 1 for up, -1 for down
+        let waveSpeed = 3;
+        
+        // Cube mode variables
+        let cubeGravity = 0.8;
+        let cubeJumpPower = -18;
+        let cubeVelocity = 0;
+        let cubeOnGround = true;
+        let gravityReversed = false;
+        
+        // Time-based scoring
+        let timeScoreTimer = 0;
+        let timeScoreInterval = 6; // Every 6 frames = ~100ms = 1 centisecond
+        
+        // Diamond and skin system
+        let diamonds = parseInt(localStorage.getItem('diamonds')) || 0;
+        let currentSkin = localStorage.getItem('currentSkin') || 'default';
+        let portalSpawnTimer = 0;
+        let portalSpawnInterval = 300; // Spawn portal every 300 frames
+        
+        // DOM elements
+        const player = document.getElementById('player');
+        const gameArea = document.getElementById('gameArea');
+        const scoreElement = document.getElementById('score');
+        const highScoreElement = document.getElementById('highScore');
+        const gameOverElement = document.getElementById('gameOver');
+        const finalScoreElement = document.getElementById('finalScore');
+        const backgroundParticles = document.getElementById('backgroundParticles');
+        const backgroundStars = document.getElementById('backgroundStars');
+        const modeIndicator = document.getElementById('modeIndicator');
+        const diamondsElement = document.getElementById('diamonds');
+        const skinShop = document.getElementById('skinShop');
+        const shopDiamonds = document.getElementById('shopDiamonds');
+        const comboDisplay = document.getElementById('comboDisplay');
+        const comboMultiplierElement = document.getElementById('comboMultiplier');
+        const comboTextElement = document.getElementById('comboText');
+        const modeInstructions = document.getElementById('modeInstructions');
+        
+        // Initialize game
+        function initGame() {
+            highScoreElement.textContent = highScore;
+            diamondsElement.textContent = diamonds;
+            applySkin();
+            
+            // Set up initial mode (wave)
+            currentMode = 'wave';
+            player.className = 'player wave';
+            player.style.left = '100px';
+            player.style.bottom = '50px';
+            player.style.width = '30px';
+            player.style.height = '30px';
+            modeIndicator.textContent = 'WAVE MODE';
+            modeIndicator.style.color = '#ff6b6b';
+            modeInstructions.textContent = 'Click or Press SPACE to Change Wave Direction!';
+            
+            // Initialize cube mode variables
+            cubeVelocity = 0;
+            cubeOnGround = true;
+            gravityReversed = false;
+            
+            createBackgroundParticles();
+            createBackgroundStars();
+            gameLoop();
+        }
+        
+        // Create background particles
+        function createBackgroundParticles() {
+            setInterval(() => {
+                if (gameRunning) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    particle.style.left = Math.random() * 800 + 'px';
+                    particle.style.top = '400px';
+                    backgroundParticles.appendChild(particle);
+                    
+                    setTimeout(() => {
+                        particle.remove();
+                    }, 3000);
+                }
+            }, 200);
+        }
+        
+        // Create background stars
+        function createBackgroundStars() {
+            for (let i = 0; i < 50; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 800 + 'px';
+                star.style.top = Math.random() * 400 + 'px';
+                star.style.animationDelay = Math.random() * 2 + 's';
+                backgroundStars.appendChild(star);
+            }
+        }
+        
+        // Game loop
+        function gameLoop() {
+            if (!gameRunning) return;
+            
+            updatePlayer();
+            updateObstacles();
+            updatePortals();
+            updatePowerups();
+            spawnObstacles();
+            spawnPowerups();
+            updateScore();
+            updateTimeScore();
+            spawnPortals();
+            updateCombo();
+            updateActivePowerups();
+            
+            // Debug cube mode
+            if (currentMode === 'cube') {
+                console.log('Game loop - Cube mode active, playerY:', playerY, 'cubeVelocity:', cubeVelocity);
+            }
+            
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Update player physics - Wave and Cube modes
+        function updatePlayer() {
+            if (currentMode === 'wave') {
+                // Wave mode - player moves up and down in a wave pattern
+                // Different skins have different movement speeds
+                let currentWaveSpeed = waveSpeed;
+                if (currentSkin === 'ufo') {
+                    currentWaveSpeed = waveSpeed * 0.6; // 40% slower movement
+                } else if (currentSkin === 'cheese') {
+                    currentWaveSpeed = waveSpeed * 2.0; // 2x faster movement
+                } else if (currentSkin === 'rocket') {
+                    currentWaveSpeed = waveSpeed * 1.5; // 50% faster movement
+                }
+                
+                playerY += waveDirection * currentWaveSpeed;
+                
+                // Change direction at boundaries
+                if (playerY <= 50) {
+                    playerY = 50;
+                    waveDirection = 1;
+                }
+                if (playerY >= groundY) {
+                    playerY = groundY;
+                    waveDirection = -1;
+                }
+                
+                player.style.bottom = (400 - playerY) + 'px';
+            } else if (currentMode === 'cube') {
+                // Cube mode - player falls with gravity and can jump
+                cubeVelocity += cubeGravity;
+                playerY += cubeVelocity;
+                
+                // Check ground collision
+                if (playerY >= groundY) {
+                    playerY = groundY;
+                    cubeVelocity = 0;
+                    cubeOnGround = true;
+                    player.classList.remove('jumping');
+                } else {
+                    cubeOnGround = false;
+                }
+                
+                // Check ceiling collision
+                if (playerY <= 50) {
+                    playerY = 50;
+                    cubeVelocity = 0;
+                }
+                
+                player.style.bottom = (400 - playerY) + 'px';
+                console.log('Cube update - playerY:', playerY, 'cubeVelocity:', cubeVelocity, 'cubeOnGround:', cubeOnGround);
+            }
+        }
+        
+        
+        // Jump function - Wave and Cube modes
+        function jump() {
+            console.log('Jump function called! gameRunning:', gameRunning, 'currentMode:', currentMode);
+            if (!gameRunning) return;
+            
+            if (currentMode === 'wave') {
+                // In wave mode, jump changes wave direction
+                waveDirection *= -1;
+                createJumpParticles();
+            } else if (currentMode === 'cube') {
+                // In cube mode, jump makes player jump
+                console.log('Cube jump attempted, cubeOnGround:', cubeOnGround, 'playerY:', playerY, 'groundY:', groundY);
+                
+                // Force jump in cube mode - make it work!
+                cubeVelocity = -15; // Strong jump
+                player.classList.add('jumping');
+                createJumpParticles();
+                console.log('Jump successful! cubeVelocity:', cubeVelocity);
+                
+                // Visual feedback
+                player.style.transform = 'scale(1.2)';
+                setTimeout(() => {
+                    player.style.transform = 'scale(1)';
+                }, 100);
+            }
+        }
+        
+        // Create jump particles
+        function createJumpParticles() {
+            for (let i = 0; i < 5; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = (100 + Math.random() * 30) + 'px';
+                particle.style.top = (400 - playerY) + 'px';
+                particle.style.background = '#00ffff';
+                gameArea.appendChild(particle);
+                
+                setTimeout(() => {
+                    particle.remove();
+                }, 1000);
+            }
+        }
+        
+        
+        // Spawn portals
+        function spawnPortals() {
+            portalSpawnTimer++;
+            
+            if (portalSpawnTimer >= portalSpawnInterval) {
+                portalSpawnTimer = 0;
+                createPortal();
+            }
+        }
+        
+        // Create portal
+        function createPortal() {
+            const portal = document.createElement('div');
+            portal.className = 'portal';
+            portal.style.left = '800px';
+            portal.style.bottom = (Math.random() * 250 + 100) + 'px';
+            
+            gameArea.appendChild(portal);
+        }
+        
+        
+        // Spawn obstacles - Wave and Cube modes
+        function spawnObstacles() {
+            obstacleSpawnTimer++;
+            
+            if (obstacleSpawnTimer >= obstacleSpawnInterval) {
+                obstacleSpawnTimer = 0;
+                
+                if (currentMode === 'wave') {
+                    createWaveObstacle();
+                } else if (currentMode === 'cube') {
+                    createCubeObstacle();
+                }
+                
+                // Increase difficulty
+                if (score > 0 && score % 100 === 0) {
+                    gameSpeed = Math.min(gameSpeed + 0.2, 6);
+                    obstacleSpawnInterval = Math.max(obstacleSpawnInterval - 5, 60);
+                }
+            }
+        }
+        
+        // Create obstacle
+        function createObstacle(type) {
+            const obstacle = document.createElement('div');
+            obstacle.className = type === 'spike' ? 'obstacle spike' : 'obstacle';
+            obstacle.style.left = '800px';
+            obstacle.style.bottom = '50px';
+            
+            if (type === 'block') {
+                obstacle.style.width = '30px';
+                obstacle.style.height = '60px';
+            }
+            
+            gameArea.appendChild(obstacle);
+        }
+        
+        // Create flying obstacle
+        function createFlyingObstacle() {
+            const obstacle = document.createElement('div');
+            obstacle.className = 'obstacle flying-obstacle';
+            obstacle.style.left = '800px';
+            obstacle.style.width = '30px';
+            obstacle.style.height = '30px';
+            obstacle.style.bottom = (Math.random() * 200 + 100) + 'px'; // Random height
+            
+            gameArea.appendChild(obstacle);
+        }
+        
+        // Create wave obstacle row (2 static + 1 moving)
+        function createWaveObstacle() {
+            const rowHeight = Math.random() * 200 + 50; // Random height for the row
+            const obstacleType = Math.random();
+            
+            // Create 2 static obstacles
+            for (let i = 0; i < 2; i++) {
+                const obstacle = document.createElement('div');
+                obstacle.className = 'obstacle wave-obstacle static';
+                obstacle.style.left = '800px';
+                obstacle.style.width = '25px';
+                obstacle.style.height = '15px';
+                obstacle.style.backgroundColor = '#ff6b6b';
+                obstacle.style.position = 'absolute';
+                obstacle.style.bottom = rowHeight + 'px';
+                
+                // Add some spacing between static obstacles
+                obstacle.style.left = (800 + i * 40) + 'px';
+                
+                // Add special obstacle types
+                if (obstacleType < 0.1) {
+                    obstacle.classList.add('laser');
+                } else if (obstacleType < 0.2) {
+                    obstacle.classList.add('ice');
+                }
+                
+                gameArea.appendChild(obstacle);
+            }
+            
+            // Create 1 moving obstacle
+            const movingObstacle = document.createElement('div');
+            movingObstacle.className = 'obstacle wave-obstacle moving';
+            movingObstacle.style.left = '800px';
+            movingObstacle.style.width = '25px';
+            movingObstacle.style.height = '15px';
+            movingObstacle.style.backgroundColor = '#ff0000'; // Red for moving
+            movingObstacle.style.position = 'absolute';
+            movingObstacle.style.bottom = rowHeight + 'px';
+            movingObstacle.dataset.moving = 'true';
+            movingObstacle.dataset.moveDirection = 'down';
+            movingObstacle.dataset.originalBottom = rowHeight;
+            
+            gameArea.appendChild(movingObstacle);
+        }
+        
+        // Create cube obstacle
+        function createCubeObstacle() {
+            const obstacleType = Math.random();
+            const obstacle = document.createElement('div');
+            
+            if (obstacleType < 0.3) {
+                // Spike obstacle
+                obstacle.className = 'obstacle cube-obstacle cube-spike';
+                obstacle.style.left = '800px';
+                obstacle.style.bottom = '50px';
+            } else if (obstacleType < 0.6) {
+                // Block obstacle
+                obstacle.className = 'obstacle cube-obstacle cube-block';
+                obstacle.style.left = '800px';
+                obstacle.style.bottom = '50px';
+            } else if (obstacleType < 0.8) {
+                // Platform obstacle
+                obstacle.className = 'obstacle cube-obstacle cube-platform';
+                obstacle.style.left = '800px';
+                obstacle.style.bottom = (Math.random() * 200 + 100) + 'px';
+            } else {
+                // Coin
+                obstacle.className = 'obstacle cube-coin';
+                obstacle.style.left = '800px';
+                obstacle.style.bottom = (Math.random() * 200 + 100) + 'px';
+                obstacle.dataset.isCoin = 'true';
+            }
+            
+            gameArea.appendChild(obstacle);
+        }
+        
+        // Update obstacles
+        function updateObstacles() {
+            const obstacles = document.querySelectorAll('.obstacle');
+            
+            obstacles.forEach(obstacle => {
+                const currentLeft = parseFloat(obstacle.style.left);
+                const currentBottom = parseFloat(obstacle.style.bottom);
+                
+                // Move all obstacles horizontally
+                obstacle.style.left = (currentLeft - gameSpeed) + 'px';
+                
+                // Handle moving obstacles (red ones)
+                if (obstacle.dataset.moving === 'true') {
+                    const moveDirection = obstacle.dataset.moveDirection;
+                    const originalBottom = parseFloat(obstacle.dataset.originalBottom);
+                    
+                    if (moveDirection === 'down') {
+                        obstacle.style.bottom = (currentBottom - 2) + 'px';
+                        if (currentBottom <= originalBottom - 50) {
+                            obstacle.dataset.moveDirection = 'up';
+                        }
+                    } else {
+                        obstacle.style.bottom = (currentBottom + 2) + 'px';
+                        if (currentBottom >= originalBottom + 50) {
+                            obstacle.dataset.moveDirection = 'down';
+                        }
+                    }
+                }
+                
+                
+                // Remove obstacles that are off screen
+                if (currentLeft < -50) {
+                    obstacle.remove();
+                    let points = 10; // Base obstacle points
+                    if (currentSkin === 'unicycle') {
+                        points *= 2; // Unicycle gets 2x points
+                    } else if (currentSkin === 'rocket') {
+                        points *= 1.5; // Rocket gets 1.5x points
+                    }
+                    score += points;
+                }
+                
+                // Handle coin collection in cube mode
+                if (obstacle.dataset.isCoin === 'true' && checkCollision(obstacle)) {
+                    collectCoin(obstacle);
+                }
+                
+                // Check collision
+                if (checkCollision(obstacle)) {
+                    gameOver();
+                }
+            });
+        }
+        
+        // Debug function to show obstacle collision box
+        function showObstacleDebugBox(obstacle) {
+            let debugBox = obstacle.querySelector('.obstacle-debug');
+            if (!debugBox) {
+                debugBox = document.createElement('div');
+                debugBox.className = 'obstacle-debug';
+                debugBox.style.position = 'absolute';
+                debugBox.style.border = '2px solid blue';
+                debugBox.style.backgroundColor = 'rgba(0, 0, 255, 0.3)';
+                debugBox.style.pointerEvents = 'none';
+                debugBox.style.zIndex = '999';
+                obstacle.appendChild(debugBox);
+            }
+            
+            debugBox.style.left = '0px';
+            debugBox.style.width = '25px';
+            debugBox.style.height = '15px';
+            debugBox.style.bottom = '0px';
+        }
+        
+        // Update portals
+        function updatePortals() {
+            const portals = document.querySelectorAll('.portal');
+            
+            portals.forEach(portal => {
+                const currentLeft = parseFloat(portal.style.left);
+                portal.style.left = (currentLeft - gameSpeed) + 'px';
+                
+                // Remove portals that are off screen
+                if (currentLeft < -100) {
+                    portal.remove();
+                }
+                
+                // Check portal collision
+                if (checkPortalCollision(portal)) {
+                    collectDiamond();
+                    portal.remove();
+                }
+            });
+        }
+        
+        // Check portal collision
+        function checkPortalCollision(portal) {
+            const playerRect = {
+                left: 100,
+                right: 130,
+                top: playerY - 30,
+                bottom: playerY
+            };
+            
+            const portalLeft = parseFloat(portal.style.left);
+            const portalRight = portalLeft + 60;
+            const portalTop = 400 - parseFloat(portal.style.bottom) - 60;
+            const portalBottom = 400 - parseFloat(portal.style.bottom);
+            
+            return playerRect.left < portalRight &&
+                   playerRect.right > portalLeft &&
+                   playerRect.top < portalBottom &&
+                   playerRect.bottom > portalTop;
+        }
+        
+        // Collect diamond
+        function collectDiamond() {
+            diamonds += 5;
+            diamondsElement.textContent = diamonds;
+            localStorage.setItem('diamonds', diamonds);
+            
+            // Create collection effect
+            createDiamondEffect();
+        }
+        
+        // Collect coin (cube mode)
+        function collectCoin(coin) {
+            score += 50; // Coins give more points
+            diamonds += 2;
+            diamondsElement.textContent = diamonds;
+            localStorage.setItem('diamonds', diamonds);
+            
+            // Create collection effect
+            createCoinEffect(coin);
+            coin.remove();
+        }
+        
+        // Create coin collection effect
+        function createCoinEffect(coin) {
+            for (let i = 0; i < 8; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = (parseFloat(coin.style.left) + Math.random() * 20) + 'px';
+                particle.style.top = (400 - parseFloat(coin.style.bottom) + Math.random() * 20) + 'px';
+                particle.style.background = '#ffd700';
+                particle.style.width = '4px';
+                particle.style.height = '4px';
+                gameArea.appendChild(particle);
+                
+                setTimeout(() => {
+                    particle.remove();
+                }, 1000);
+            }
+        }
+        
+        // Create diamond collection effect
+        function createDiamondEffect() {
+            for (let i = 0; i < 10; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = (100 + Math.random() * 30) + 'px';
+                particle.style.top = (400 - playerY) + 'px';
+                particle.style.background = '#00ffff';
+                particle.style.width = '6px';
+                particle.style.height = '6px';
+                gameArea.appendChild(particle);
+                
+                setTimeout(() => {
+                    particle.remove();
+                }, 1500);
+            }
+        }
+        
+        // Check collision
+        function checkCollision(obstacle) {
+            // Player position in screen coordinates (matching the CSS positioning)
+            const playerScreenY = 400 - playerY; // Convert to screen coordinates
+            const playerRect = {
+                left: 100,
+                right: 130,
+                top: playerScreenY, // Fixed: player top should be at playerScreenY
+                bottom: playerScreenY + 30 // Fixed: player bottom should be playerScreenY + 30
+            };
+            
+            const obstacleLeft = parseFloat(obstacle.style.left);
+            const obstacleRight = obstacleLeft + 25; // Match obstacle width
+            const obstacleBottom = parseFloat(obstacle.style.bottom);
+            const obstacleTop = obstacleBottom + 15; // Match obstacle height
+            
+            // Check if player is within horizontal range of obstacle
+            const horizontalCollision = playerRect.left < obstacleRight && playerRect.right > obstacleLeft;
+            
+            // Debug logging
+            if (horizontalCollision) {
+                console.log('Horizontal collision detected!');
+                console.log('Player Y (game):', playerY, 'Player Y (screen):', playerScreenY);
+                console.log('Player rect:', playerRect);
+                console.log('Obstacle position:', {left: obstacleLeft, right: obstacleRight, bottom: obstacleBottom, top: obstacleTop});
+            }
+            
+            // For wave obstacles, check if player is touching the obstacle
+            if (obstacle.classList.contains('wave-obstacle')) {
+                // Check if player is overlapping with the obstacle (any overlap counts as collision)
+                const verticalOverlap = playerRect.bottom >= obstacleBottom && playerRect.top <= obstacleTop;
+                
+                if (horizontalCollision && verticalOverlap) {
+                    console.log('COLLISION! Player hit wave obstacle');
+                }
+                
+                return horizontalCollision && verticalOverlap;
+            }
+            
+            // For spikes, also check if player is touching the ground and in range
+            if (obstacle.classList.contains('spike')) {
+                const onGround = playerY >= groundY - 5; // Allow small tolerance
+                return horizontalCollision && onGround;
+            }
+            
+            // Default collision check
+            const verticalCollision = playerRect.top < obstacleTop && playerRect.bottom > obstacleBottom;
+            return horizontalCollision && verticalCollision;
+        }
+        
+        // Update score
+        function updateScore() {
+            scoreElement.textContent = score;
+        }
+        
+        // Update time-based score
+        function updateTimeScore() {
+            timeScoreTimer++;
+            
+            if (timeScoreTimer >= timeScoreInterval) {
+                timeScoreTimer = 0;
+                let points = 1; // Base points
+                if (currentSkin === 'unicycle') {
+                    points *= 2; // Unicycle gets 2x points
+                } else if (currentSkin === 'rocket') {
+                    points *= 1.5; // Rocket gets 1.5x points
+                }
+                score += points;
+            }
+        }
+        
+        // Game over
+        function gameOver() {
+            gameRunning = false;
+            finalScoreElement.textContent = score;
+            
+            if (score > highScore) {
+                highScore = score;
+                highScoreElement.textContent = highScore;
+            }
+            
+            // Track games played and add to leaderboard
+            gamesPlayed++;
+            leaderboard.push(score);
+            leaderboard.sort((a, b) => b - a); // Sort descending
+            leaderboard = leaderboard.slice(0, 3); // Keep only top 3
+            localStorage.setItem('leaderboard', JSON.stringify(leaderboard));
+            
+            // Show leaderboard after 5 games
+            if (gamesPlayed >= 5) {
+                showLeaderboard();
+            } else {
+                gameOverElement.style.display = 'block';
+            }
+        }
+        
+        // Restart game
+        function restartGame() {
+            gameRunning = true;
+            score = 0;
+            gameSpeed = 4;
+            obstacleSpawnTimer = 0;
+            obstacleSpawnInterval = 90;
+            playerY = groundY;
+            currentMode = 'wave';
+            waveDirection = 1;
+            timeScoreTimer = 0;
+            
+            // Reset player appearance for wave mode
+            player.className = 'player wave';
+            player.style.bottom = '50px';
+            modeIndicator.textContent = 'WAVE MODE';
+            modeIndicator.style.color = '#ff6b6b';
+            
+            // Clear obstacles and portals
+            document.querySelectorAll('.obstacle').forEach(obstacle => obstacle.remove());
+            document.querySelectorAll('.portal').forEach(portal => portal.remove());
+            
+            gameOverElement.style.display = 'none';
+            gameLoop();
+        }
+        
+        // Go back to profile
+        function goBack() {
+            window.location.href = 'realprof.html';
+        }
+        
+        // Switch between wave and cube modes
+        function switchMode() {
+            console.log('Switch mode called, current mode:', currentMode);
+            
+            // Reset scores to zero
+            score = 0;
+            highScore = 0;
+            scoreElement.textContent = score;
+            highScoreElement.textContent = highScore;
+            
+            // Switch mode
+            currentMode = currentMode === 'wave' ? 'cube' : 'wave';
+            console.log('New mode:', currentMode);
+            
+            // Reset game state
+            gameRunning = true;
+            gameSpeed = 4;
+            obstacleSpawnTimer = 0;
+            obstacleSpawnInterval = 90;
+            playerY = groundY;
+            cubeVelocity = 0;
+            cubeOnGround = true;
+            gravityReversed = false;
+            waveDirection = 1;
+            timeScoreTimer = 0;
+            combo = 0;
+            comboMultiplier = 1;
+            
+            // Clear obstacles and portals
+            document.querySelectorAll('.obstacle').forEach(obstacle => obstacle.remove());
+            document.querySelectorAll('.portal').forEach(portal => portal.remove());
+            document.querySelectorAll('.powerup').forEach(powerup => powerup.remove());
+            
+            // Update UI and player
+            if (currentMode === 'wave') {
+                player.className = 'player wave';
+                player.style.left = '100px';
+                player.style.bottom = '50px';
+                player.style.width = '30px';
+                player.style.height = '30px';
+                modeIndicator.textContent = 'WAVE MODE';
+                modeIndicator.style.color = '#ff6b6b';
+                modeInstructions.textContent = 'Click or Press SPACE to Change Wave Direction!';
+            } else {
+                // CUBE MODE - Make sure it's properly set up
+                player.className = 'player cube';
+                player.style.left = '100px';
+                player.style.bottom = '50px';
+                player.style.width = '30px';
+                player.style.height = '30px';
+                player.style.background = 'linear-gradient(45deg, #ff6b6b, #ff8e8e)';
+                player.style.boxShadow = '0 0 20px #ff6b6b';
+                player.style.borderRadius = '5px';
+                player.style.position = 'absolute';
+                player.style.zIndex = '10';
+                modeIndicator.textContent = 'CUBE MODE';
+                modeIndicator.style.color = '#00ffff';
+                modeInstructions.textContent = 'Click or Press SPACE to Jump!';
+                console.log('Cube mode set up complete');
+            }
+            
+            // Apply skin
+            applySkin();
+            
+            // Hide game over screen
+            gameOverElement.style.display = 'none';
+            
+            // Start game loop
+            gameLoop();
+        }
+        
+        
+        
+        // Open shop
+        function openShop() {
+            skinShop.style.display = 'block';
+            shopDiamonds.textContent = diamonds;
+            updateShopItems();
+        }
+        
+        // Close shop
+        function closeShop() {
+            skinShop.style.display = 'none';
+        }
+        
+        // Show leaderboard
+        function showLeaderboard() {
+            const leaderboardElement = document.getElementById('leaderboard');
+            const gamesPlayedCount = document.getElementById('gamesPlayedCount');
+            const leaderboardEntries = document.getElementById('leaderboardEntries');
+            
+            gamesPlayedCount.textContent = gamesPlayed;
+            
+            // Clear previous entries
+            leaderboardEntries.innerHTML = '';
+            
+            // Add leaderboard entries
+            leaderboard.forEach((score, index) => {
+                const entry = document.createElement('div');
+                entry.className = `leaderboard-entry rank-${index + 1}`;
+                entry.innerHTML = `#${index + 1} - ${score.toLocaleString()} points`;
+                leaderboardEntries.appendChild(entry);
+            });
+            
+            leaderboardElement.style.display = 'block';
+        }
+        
+        // Close leaderboard
+        function closeLeaderboard() {
+            document.getElementById('leaderboard').style.display = 'none';
+            gameOverElement.style.display = 'block';
+        }
+        
+        // Update shop items display
+        function updateShopItems() {
+            const items = document.querySelectorAll('.skin-item');
+            items.forEach(item => {
+                const skin = item.dataset.skin;
+                const owned = localStorage.getItem(`skin_${skin}`) === 'true' || skin === 'default';
+                
+                if (owned) {
+                    item.classList.add('owned');
+                    if (skin === currentSkin) {
+                        item.classList.add('selected');
+                    } else {
+                        item.classList.remove('selected');
+                    }
+                } else {
+                    item.classList.remove('owned', 'selected');
+                }
+            });
+        }
+        
+        // Select skin (for owned skins)
+        function selectSkin(skin) {
+            if (skin === 'default' || localStorage.getItem(`skin_${skin}`) === 'true') {
+                currentSkin = skin;
+                localStorage.setItem('currentSkin', currentSkin);
+                applySkin();
+                updateShopItems();
+            }
+        }
+        
+        // Buy skin
+        function buySkin(skin, cost) {
+            if (diamonds >= cost) {
+                diamonds -= cost;
+                diamondsElement.textContent = diamonds;
+                shopDiamonds.textContent = diamonds;
+                localStorage.setItem('diamonds', diamonds);
+                localStorage.setItem(`skin_${skin}`, 'true');
+                currentSkin = skin;
+                localStorage.setItem('currentSkin', currentSkin);
+                applySkin();
+                updateShopItems();
+            } else {
+                alert('Not enough diamonds!');
+            }
+        }
+        
+        // Apply current skin to player
+        function applySkin() {
+            // Reset player to base class based on current mode
+            player.className = currentMode === 'wave' ? 'player wave' : 'player cube';
+            
+            // Apply skin-specific class
+            if (currentSkin !== 'default') {
+                player.classList.add(currentSkin);
+            }
+            
+            // Update visual appearance based on skin
+            switch(currentSkin) {
+                case 'cheese':
+                    player.style.background = 'linear-gradient(45deg, #ffd700, #ffed4e)';
+                    player.style.boxShadow = '0 0 20px #ffd700';
+                    player.style.borderRadius = '3px';
+                    break;
+                case 'ufo':
+                    player.style.background = 'linear-gradient(45deg, #00ff00, #00cc00)';
+                    player.style.boxShadow = '0 0 20px #00ff00';
+                    player.style.borderRadius = '50%';
+                    player.style.width = '35px';
+                    player.style.height = '20px';
+                    break;
+                case 'rocket':
+                    player.style.background = 'linear-gradient(45deg, #ff6b6b, #ff4757)';
+                    player.style.boxShadow = '0 0 20px #ff6b6b';
+                    player.style.borderRadius = '5px';
+                    player.style.width = '25px';
+                    player.style.height = '35px';
+                    break;
+                case 'unicycle':
+                    player.style.background = 'linear-gradient(45deg, #ffa500, #ff8c00)';
+                    player.style.boxShadow = '0 0 20px #ffa500';
+                    player.style.borderRadius = '50%';
+                    player.style.width = '30px';
+                    player.style.height = '30px';
+                    break;
+                default:
+                    // Reset to default appearance based on mode
+                    if (currentMode === 'wave') {
+                        player.style.background = 'linear-gradient(45deg, #ff6b6b, #ff4757)';
+                        player.style.boxShadow = '0 0 20px #ff6b6b';
+                        player.style.borderRadius = '3px';
+                        player.style.width = '30px';
+                        player.style.height = '30px';
+                    } else {
+                        player.style.background = 'linear-gradient(45deg, #ff6b6b, #ff8e8e)';
+                        player.style.boxShadow = '0 0 20px #ff6b6b';
+                        player.style.borderRadius = '5px';
+                        player.style.width = '30px';
+                        player.style.height = '30px';
+                    }
+                    break;
+            }
+        }
+        
+        // Update powerups
+        function updatePowerups() {
+            const powerups = document.querySelectorAll('.powerup');
+            
+            powerups.forEach(powerup => {
+                const currentLeft = parseFloat(powerup.style.left);
+                powerup.style.left = (currentLeft - gameSpeed) + 'px';
+                
+                // Remove powerups that are off screen
+                if (currentLeft < -50) {
+                    powerup.remove();
+                }
+                
+                // Check powerup collision
+                if (checkPowerupCollision(powerup)) {
+                    collectPowerup(powerup);
+                    powerup.remove();
+                }
+            });
+        }
+        
+        // Spawn powerups
+        function spawnPowerups() {
+            powerupSpawnTimer++;
+            
+            if (powerupSpawnTimer >= powerupSpawnInterval) {
+                powerupSpawnTimer = 0;
+                createPowerup();
+            }
+        }
+        
+        // Create powerup
+        function createPowerup() {
+            const powerupTypes = ['speed', 'shield', 'magnet', 'multiplier'];
+            const type = powerupTypes[Math.floor(Math.random() * powerupTypes.length)];
+            
+            const powerup = document.createElement('div');
+            powerup.className = `powerup ${type}`;
+            powerup.style.left = '800px';
+            powerup.style.bottom = (Math.random() * 200 + 100) + 'px';
+            powerup.dataset.type = type;
+            
+            gameArea.appendChild(powerup);
+        }
+        
+        // Check powerup collision
+        function checkPowerupCollision(powerup) {
+            const playerRect = {
+                left: 100,
+                right: 130,
+                top: playerY - 30,
+                bottom: playerY
+            };
+            
+            const powerupLeft = parseFloat(powerup.style.left);
+            const powerupRight = powerupLeft + 25;
+            const powerupTop = 400 - parseFloat(powerup.style.bottom) - 25;
+            const powerupBottom = 400 - parseFloat(powerup.style.bottom);
+            
+            return playerRect.left < powerupRight &&
+                   playerRect.right > powerupLeft &&
+                   playerRect.top < powerupBottom &&
+                   playerRect.bottom > powerupTop;
+        }
+        
+        // Collect powerup
+        function collectPowerup(powerup) {
+            const type = powerup.dataset.type;
+            activePowerups[type] = 300; // 5 seconds at 60fps
+            
+            // Apply powerup effects
+            switch(type) {
+                case 'shield':
+                    player.classList.add('shielded');
+                    break;
+                case 'speed':
+                    player.classList.add('speedBoost');
+                    gameSpeed *= 1.5;
+                    break;
+                case 'multiplier':
+                    comboMultiplier = 2;
+                    break;
+            }
+            
+            // Create collection effect
+            createPowerupEffect(powerup);
+        }
+        
+        // Create powerup collection effect
+        function createPowerupEffect(powerup) {
+            for (let i = 0; i < 6; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = (parseFloat(powerup.style.left) + Math.random() * 25) + 'px';
+                particle.style.top = (400 - parseFloat(powerup.style.bottom) + Math.random() * 25) + 'px';
+                particle.style.background = powerup.style.background;
+                particle.style.width = '6px';
+                particle.style.height = '6px';
+                gameArea.appendChild(particle);
+                
+                setTimeout(() => {
+                    particle.remove();
+                }, 1000);
+            }
+        }
+        
+        // Update combo
+        function updateCombo() {
+            if (combo > 0) {
+                comboDisplay.classList.add('active');
+                comboMultiplierElement.textContent = comboMultiplier;
+                
+                if (combo >= 10) {
+                    comboTextElement.textContent = 'AMAZING!';
+                } else if (combo >= 5) {
+                    comboTextElement.textContent = 'GREAT!';
+                } else {
+                    comboTextElement.textContent = 'GOOD!';
+                }
+            } else {
+                comboDisplay.classList.remove('active');
+            }
+        }
+        
+        // Update active powerups
+        function updateActivePowerups() {
+            Object.keys(activePowerups).forEach(type => {
+                if (activePowerups[type] > 0) {
+                    activePowerups[type]--;
+                    
+                    if (activePowerups[type] === 0) {
+                        // Remove powerup effects
+                        switch(type) {
+                            case 'shield':
+                                player.classList.remove('shielded');
+                                break;
+                            case 'speed':
+                                player.classList.remove('speedBoost');
+                                gameSpeed = Math.max(gameSpeed / 1.5, 4);
+                                break;
+                            case 'multiplier':
+                                comboMultiplier = 1;
+                                break;
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Event listeners
+        document.addEventListener('keydown', (e) => {
+            console.log('Key pressed:', e.code);
+            if (e.code === 'Space') {
+                e.preventDefault();
+                console.log('Space bar pressed, calling jump()');
+                jump();
+            }
+        });
+        
+        gameArea.addEventListener('click', (e) => {
+            console.log('Game area clicked, calling jump()');
+            jump();
+        });
+        
+        // Start game
+        initGame();
+    </script>
+</body>
+</html>
